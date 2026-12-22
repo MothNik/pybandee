@@ -44,20 +44,22 @@ def ptrans1_factorize(
 
     Parameters
     ----------
-    matrix : :obj:`numpy.ndarray` of shape (m, 5) and dtype ``numpy.float64``
+    matrix : NumpyPentaDiagonalArrayFloat64
         The pentadiagonal matrix to be factorised.
+        It is of shape ``(m, 5)`` and dtype ``numpy.float64``.
         It has to be ordered in row-major format (C-order).
-    overwrite_matrix : :obj:`bool`, default=``False``
+    overwrite_matrix : bool, default=False
         Whether ``matrix`` should be overwritten with the factors (``True``) or not
         (``False``).
 
     Returns
     -------
-    factorization : :obj:`numpy.ndarray` of shape (m, 5) and dtype ``numpy.float64``
+    factorization : NumpyPentaDiagonalArrayFloat64
         The factorisation of the pentadiagonal matrix.
+        It is of shape ``(m, 5)`` and dtype ``numpy.float64``.
         If ``overwrite_matrix=True``, then this will be the same object as ``matrix``.
         If will be incomplete if ``matrix`` is invalid (see ``info``).
-    info : :obj:`int`
+    info : int
         The return code of the factorisation.
         - ``-2``: ``matrix`` does not have 5 columns
         - ``-1``: ``matrix`` has less than 4 rows
@@ -267,26 +269,24 @@ def ptrans1_slogdet(
 
     Parameters
     ----------
-    factorization : :obj:`numpy.ndarray` of shape (m, 5) and dtype ``numpy.float64``
+    factorization : NumpyPentaDiagonalArrayFloat64
         The factorisation of the pentadiagonal matrix to compute the determinant of.
+        It is of shape ``(m, 5)`` and dtype ``numpy.float64``.
         It has to be ordered in row-major format (C-order).
         For details, please refer to the :func:`ptrans1_factorize` function.
-    is_factorized : :obj:`bool`
-        Whether the matrix is already factorised (``True``) or not (``False``).
 
     Returns
     -------
-    sign : :obj:`float`
+    sign : float
         The sign of the determinant of the matrix.
         It will be ``nan`` if ``factorization`` is invalid (see ``info``).
-    logabsdet : :obj:`float`
+        If the determinant is zero, then it will be ``0.0``.
+    logabsdet : float
         The natural logarithm of the absolute determinant of the matrix.
         It will be ``nan`` if ``factorization`` is invalid (see ``info``).
-
-    If the determinant is zero, then sign will be ``0.0`` and ``logabsdet`` will be
-    ``-inf``. In all cases, the determinant is equal to ``sign * np.exp(logabsdet)``.
-
-    info : :obj:`int`
+        If the determinant is zero, then it will be ``-inf``.
+        In all cases, the determinant is equal to ``sign * np.exp(logabsdet)``.
+    info : int
         The return code of the computation.
         - ``-2``: ``factorization`` does not have 5 columns
         - ``-1``: ``factorization`` has less than 4 rows
@@ -339,18 +339,20 @@ def ptrans1_symmetric_inverse_central_penta_bands(
 
     Parameters
     ----------
-    factorization : :obj:`numpy.ndarray` of shape (m, 5) and dtype ``numpy.float64``
+    factorization : NumpyPentaDiagonalArrayFloat64
         The factorisation of the pentadiagonal matrix to compute the inverse of.
+        It is of shape ``(m, 5)`` and dtype ``numpy.float64``.
         It has to be ordered in row-major format (C-order).
         For details, please refer to the :func:`ptrans1_factorize` function.
 
     Returns
     -------
-    inverse_penta_part : :obj:`numpy.ndarray` of shape (m, 5) and dtype ``numpy.float64``
+    inverse_penta_part : NumpyPentaDiagonalArrayFloat64
         The central part pentadiagonal part of the inverse of the original matrix.
+        It is of shape ``(m, 5)`` and dtype ``numpy.float64``.
         It will be filled with arbitrary values if ``factorization`` is invalid
         (see ``info``).
-    info : :obj:`int`
+    info : int
         The return code of the computation.
         - ``-2``: ``factorization`` does not have 5 columns
         - ``-1``: ``factorization`` has less than 4 rows
@@ -361,7 +363,7 @@ def ptrans1_symmetric_inverse_central_penta_bands(
     .. [1] Takahashi K., Formation of sparse bus impedance matrix and its application to
            short circuit study, Proc. PICA Conference, 1973
 
-    """  # noqa: E501
+    """
 
     # --- Preparation ---
 
@@ -470,24 +472,27 @@ def ptrans1_solve_single_rhs(
 
     Parameters
     ----------
-    factorization : :obj:`numpy.ndarray` of shape (m, 5) and dtype ``numpy.float64``
+    factorization : NumpyPentaDiagonalArrayFloat64
         The factorisation of the pentadiagonal matrix to solve the linear system with.
+        It is of shape ``(m, 5)`` and dtype ``numpy.float64``.
         It has to be ordered in row-major format (C-order).
         For details, please refer to the :func:`ptrans1_factorize` function.
-    rhs : :obj:`numpy.ndarray` of shape (m,) and dtype ``numpy.float64``
+    rhs : Numpy1DArrayFloat64
         The right-hand side of the linear system.
-    overwrite_rhs : :obj:`bool`, default=``False``
+        It is of shape ``(m,)`` and dtype ``numpy.float64``.
+    overwrite_rhs : bool, default=False
         Whether ``rhs`` should be overwritten with the solution (``True``) or not
         (``False``).
 
     Returns
     -------
-    solution : :obj:`numpy.ndarray` of shape (m,) and dtype ``numpy.float64``
+    solution : Numpy1DArrayFloat64
         The solution of the linear system.
+        It is of shape ``(m,)`` and dtype ``numpy.float64``.
         If ``overwrite_rhs=True``, then this will be the same object as ``rhs``.
         It will be incomplete if ``factorization`` or ``rhs`` is invalid (see
         ``info``).
-    info : :obj:`int`
+    info : int
         The return code of the computation.
         - ``-3``: a shape mismatch between ``factorization`` and ``rhs``
         - ``-2``: ``factorization`` does not have 5 columns

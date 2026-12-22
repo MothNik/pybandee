@@ -133,6 +133,7 @@ celerybeat.pid
 env/
 venv/
 ENV/
+.envrc
 env.bak/
 venv.bak/
 
@@ -173,3 +174,9 @@ cython_debug/
 # Coding environment
 .vscode/
 .venv*/
+
+# Benchmark results
+benchmarks/results/
+
+# macOS
+.DS_Store

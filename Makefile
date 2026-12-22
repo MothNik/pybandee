@@ -3,29 +3,29 @@
 # the source directories which are being checked
 SRC_DIRS = ./src ./tests
 
+# the command prefix to run tools in the project environment without syncing it, so
+# the dependencies selected by the install targets are kept
+UV_RUN = uv run --no-sync
+
 # === Package and Dependencies ===
 
-# Upgrading pip, setuptools and wheel
-.PHONY: upgrade-pip
-upgrade-pip:
-	@echo Upgrading pip, setuptools, and wheel ...
-	python -m pip install --upgrade pip setuptools wheel
-
-# Installing the required dependencies and building the package
+# Installing the package with its runtime dependencies only
 .PHONY: install
-install: upgrade-pip
-	@echo Installing the required dependencies and building the package ...
-	python -m pip install --upgrade .
+install:
+	@echo Installing the package with its runtime dependencies ...
+	uv sync --no-dev
 
+# Installing the package with all extras and the development dependencies
 .PHONY: install.dev
-install.dev: upgrade-pip
-	@echo Installing the required dependencies and building the package for development ...
-	python -m pip install --upgrade .["dev"]
+install.dev:
+	@echo Installing the package with all extras and the development dependencies ...
+	uv sync --all-extras
 
+# Installing the package with the dependencies for CI
 .PHONY: install.git_ci
-install.git_ci: upgrade-pip
-	@echo Installing the required dependencies for CI ...
-	python -m pip install --upgrade .["git_ci"]
+install.git_ci:
+	@echo Installing the package with the dependencies for CI ...
+	uv sync --no-default-groups --group git-ci
 
 # === Source File Checks ===
 
@@ -33,41 +33,47 @@ install.git_ci: upgrade-pip
 .PHONY: check.black
 check.black:
 	@echo Checking code formatting with 'black' ...
-	black --check --diff --color $(SRC_DIRS)
+	$(UV_RUN) black --check --diff --color $(SRC_DIRS)
 
 # isort import checking
 .PHONY: check.isort
 check.isort:
 	@echo Checking import sorting with 'isort' ...
-	isort --check --diff --color $(SRC_DIRS)
+	$(UV_RUN) isort --check --diff --color $(SRC_DIRS)
 
 # pyright static type checking
 .PHONY: check.pyright
 check.pyright:
 	@echo Checking types statically with 'pyright' ...
-	pyright $(SRC_DIRS)
+	$(UV_RUN) pyright $(SRC_DIRS)
 
 # mypy static type checking
 .PHONY: check.mypy
 check.mypy:
 	@echo Checking types statically with 'mypy' ...
-	mypy $(SRC_DIRS)
+	$(UV_RUN) mypy $(SRC_DIRS)
 
 # pycodestyle style checking
 .PHONY: check.pycodestyle
 check.pycodestyle:
 	@echo Checking code style with 'pycodestyle' ...
-	pycodestyle $(SRC_DIRS) --max-line-length=88 --ignore=E203,W503,E704
+	$(UV_RUN) pycodestyle $(SRC_DIRS) --max-line-length=88 --ignore=E203,W503,E704
 
 # ruff lint checking
 .PHONY: check.ruff
 check.ruff:
 	@echo Checking code style with 'ruff' ...
-	ruff check $(SRC_DIRS)
+	$(UV_RUN) ruff check $(SRC_DIRS)
+
+# pydoclint docstring checking
+.PHONY: check.pydoclint
+check.pydoclint:
+	@echo Checking docstrings with 'pydoclint' ...
+	$(UV_RUN) pydoclint $(SRC_DIRS)
 
 # All checks combined
 .PHONY: check
-check: check.black check.isort check.pyright check.mypy check.pycodestyle check.ruff
+check: check.black check.isort check.pyright check.mypy check.pycodestyle check.ruff check.pydoclint
 
 # === Test Commands ===
 
@@ -75,31 +81,31 @@ check: check.black check.isort check.pyright check.mypy check.pycodestyle check.
 .PHONY: test
 test:
 	@echo Running specific test with pytest ...
-	pytest -k "$(TEST)" -x
+	$(UV_RUN) pytest -k "$(TEST)" -x
 
 # Running a selected test (parallel)
 .PHONY: test-parallel
 test-parallel:
 	@echo Running specific test with pytest in parallel ...
-	pytest -k "$(TEST)" -n="auto" -x
+	$(UV_RUN) pytest -k "$(TEST)" -n="auto" -x
 
 # Running the tests
 .PHONY: tests.nojit
 tests.nojit:
 	@echo Running the tests with pytest ...
-	pytest ./tests -x --no-jit
+	$(UV_RUN) pytest ./tests -x --no-jit
 
 .PHONY: tests.runtime
 tests.runtime:
 	@echo Running the tests with pytest ...
-	pytest ./tests -x
+	$(UV_RUN) pytest ./tests -x
 
 .PHONY: tests.htmlcov
 tests.htmlcov:
 	@echo Running the tests with HTML coverage report ...
-	pytest --cov=pybandee ./tests --cov-report=html -x --no-jit
+	$(UV_RUN) pytest --cov=pybandee ./tests --cov-report=html -x --no-jit
 
 .PHONY: tests.xmlcov
 tests.xmlcov:
 	@echo Running the tests with XML coverage report ...
-	pytest --cov=pybandee ./tests --cov-report=xml -x --no-jit
+	$(UV_RUN) pytest --cov=pybandee ./tests --cov-report=xml -x --no-jit

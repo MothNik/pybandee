@@ -16,7 +16,7 @@ __all__ = ["jit"]
 
 import os
 from enum import Enum
-from typing import Callable
+from typing import Any, Callable
 
 # === Models ===
 
@@ -76,24 +76,22 @@ if _do_numba_normal_jit_action:
 # defined to be able to use the same syntax in the code
 else:
 
-    def jit(*args, **kwargs) -> Callable:
+    def jit(*args: Any, **kwargs: Any) -> Callable:
         """
         Fake decorator that can be used to make sure that Numba ``jit``-compilation has
         no effect when Numba was not available or disabled.
 
         Parameters
         ----------
-        func : callable
-            The function that is decorated.
-        args : :obj:`tuple`
+        *args : Any
             The fake positional arguments.
-        kwargs : :obj:`dict`
+        **kwargs : Any
             The fake keyword arguments.
 
         Returns
         -------
-        decorated_func : callable
-            The decorated function.
+        Callable
+            A decorator that returns the decorated function unchanged.
 
         """
 

@@ -13,7 +13,41 @@ requires-python = ">=3.9"
 keywords = ["python", "numba", "linear-algebra", "banded-matrices", "linear-systems", "pentadiagonal-linear-systems"]
 readme = "README.md"
 license = {file = "LICENSE"}
-dynamic = ["version", "dependencies", "optional-dependencies"]
+dynamic = ["version"]
+dependencies = [
+    "numpy>=1.21.0",
+    "scipy>=1.7.0",
+]
+
+[project.optional-dependencies]
+fast = ["numba>=0.56.0"]
+
+[dependency-groups]
+git-ci = [
+    "black>=24.4.0",
+    "coverage",
+    "isort[colors]>=5.13.0",
+    "mypy>=1.11.0",
+    "pandas>=2.2.0",
+    "pycodestyle>=2.12.0",
+    "pydoclint>=0.7.3",
+    "pyright[nodejs]>=1.1.300",
+    "pytest",
+    "pytest-cov",
+    "pytest-sugar",
+    "pytest-xdist",
+    "ruff>=0.5.0",
+]
+dev = [
+    {include-group = "git-ci"},
+    "build",
+    "ipympl",
+    "jupyter",
+    "line-profiler",
+    "matplotlib",
+    "perfplot",
+    "twine",
+]
 
 [tool.setuptools]
 include-package-data = true
@@ -21,8 +55,10 @@ package-data = {"*" = ["AUTHORS.txt", "VERSION.txt", "_utils/pybandee.mplstyle"]
 
 [tool.setuptools.dynamic]
 version = {file = "src/pybandee/VERSION.txt"}
-dependencies = {file = "requirements/base.txt"}
-optional-dependencies = {dev = {file = "requirements/dev.txt"}, fast = {file = "requirements/fast.txt"}, git_ci = {file = "requirements/git_ci.txt"}}
+
+[tool.pydoclint]
+style = "numpy"
+check-arg-defaults = true
 
 [tool.isort]
 profile = "black"
